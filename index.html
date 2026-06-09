@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signia Sales Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css" />
+<style>
+/* ── RESET & BASE ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --red:       #C8102E;
+  --red-d:     #A00C24;
+  --red-light: #FEF0F2;
+  --red-mid:   #F9D0D6;
+  --green:     #10B981;
+  --green-lt:  #ECFDF5;
+  --blue:      #1A56DB;
+  --blue-lt:   #EBF3FF;
+  --amber:     #B45309;
+  --amber-lt:  #FFFBEB;
+  --purple:    #7C3AED;
+  --purple-lt: #F5F3FF;
+  --teal:      #0891B2;
+  --teal-lt:   #ECFEFF;
+  --slate:     #64748B;
+  --slate-lt:  #F8FAFC;
+
+  --bg:        #F8F9FB;
+  --surface:   #FFFFFF;
+  --surface2:  #F1F3F7;
+  --border:    #E5E9EF;
+  --border-s:  #D0D7E3;
+  --text:      #111827;
+  --text-2:    #374151;
+  --text-3:    #6B7280;
+  --text-4:    #9CA3AF;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+  --shadow:    0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,.12), 0 8px 16px rgba(0,0,0,.06);
+  --r-sm: 6px;
+  --r:    10px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  --font: 'Inter', sans-serif;
+  --font-d: 'DM Sans', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ───────────────────────────────────────── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── TOPBAR ───────────────────────────────────────── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-mark {
+  width: 36px; height: 36px;
+  background: var(--red);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(200,16,46,.35);
+}
+.brand-mark i { color: #fff; font-size: 18px; }
+.brand-text {}
+.brand-name { font-family: var(--font-d); font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -.01em; }
+.brand-sub  { font-size: 11px; color: var(--text-4); margin-top: -1px; }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.status-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 500;
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-3); background: var(--surface2);
+  transition: all .25s;
+  white-space: nowrap;
+}
+.status-chip.live    { background: var(--green-lt);  color: #047857; border-color: #6EE7B7; }
+.status-chip.cached  { background: var(--blue-lt);   color: #1E40AF; border-color: #BFDBFE; }
+
+.status-chip.error   { background: var(--red-light); color: var(--red);   border-color: var(--red-mid); }
+
+.icon-btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  cursor: pointer; font-size: 13px;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.icon-btn:hover { background: var(--surface2); border-color: var(--border-s); color: var(--text-2); }
+.icon-btn.active { background: var(--red-light); border-color: var(--red-mid); color: var(--red); }
+
+/* ── MAIN BODY ────────────────────────────────────── */
+.main { flex: 1; padding: 20px 24px 40px; max-width: 1440px; width: 100%; margin: 0 auto; }
+
+/* ── TABS ─────────────────────────────────────────── */
+.tabs-bar {
+  display: flex; gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 4px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+.tab {
+  padding: 7px 20px;
+  font-size: 13px; font-weight: 500;
+  border-radius: var(--r-sm);
+  cursor: pointer; color: var(--text-3);
+  display: flex; align-items: center; gap: 6px;
+  transition: all .15s; user-select: none; border: none; background: none;
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.tab i { font-size: 15px; }
+
+/* ── TOOLBAR ──────────────────────────────────────── */
+.toolbar {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+.search-wrap {
+  position: relative; flex: 0 0 220px;
+}
+.search-wrap i {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-4); font-size: 15px; pointer-events: none;
+}
+.search-input {
+  width: 100%; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0 10px 0 34px;
+  font-size: 13px; font-family: var(--font);
+  background: var(--surface); color: var(--text);
+  outline: none; transition: border .15s;
+}
+.search-input:focus { border-color: var(--red); }
+
+.filter-select {
+  height: 36px; padding: 0 28px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 13px; font-family: var(--font);
+  background: var(--surface); color: var(--text);
+  cursor: pointer; outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%239CA3AF' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border .15s;
+}
+.filter-select:focus { border-color: var(--red); }
+
+.view-toggle { display: flex; gap: 2px; margin-left: auto; }
+
+/* ── FILTER CHIPS ─────────────────────────────────── */
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; min-height: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--red-light); color: var(--red);
+  border: 1px solid var(--red-mid); border-radius: 20px;
+  font-size: 11px; font-weight: 500; padding: 3px 10px;
+}
+.chip-x { cursor: pointer; font-size: 12px; opacity: .7; }
+.chip-x:hover { opacity: 1; }
+
+/* ── COMPARE BAR ──────────────────────────────────── */
+.compare-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.compare-bar-label { font-size: 12px; color: var(--text-3); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.cmp-slots { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.cmp-slot {
+  font-size: 11px; padding: 5px 12px;
+  border-radius: 20px; border: 1.5px dashed var(--border-s);
+  color: var(--text-4); min-width: 80px; display: flex; align-items: center; gap: 5px;
+}
+.cmp-slot.filled {
+  border-style: solid; border-color: var(--red);
+  background: var(--red-light); color: var(--red); font-weight: 500;
+}
+.cmp-slot i { cursor: pointer; }
+.btn-cmp-go {
+  height: 32px; padding: 0 16px;
+  background: var(--red); color: #fff; border: none;
+  border-radius: var(--r-sm); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+}
+.btn-cmp-go:hover { background: var(--red-d); }
+.btn-cmp-go:disabled { opacity: .4; cursor: default; }
+.btn-cmp-clear {
+  height: 32px; padding: 0 12px;
+  background: none; border: 1px solid var(--border-s);
+  border-radius: var(--r-sm); font-size: 12px; color: var(--text-3);
+  cursor: pointer; transition: all .15s;
+}
+.btn-cmp-clear:hover { border-color: var(--red); color: var(--red); }
+
+/* ── RESULT COUNT ─────────────────────────────────── */
+.result-count { font-size: 12px; color: var(--text-4); margin-bottom: 12px; }
+.result-count strong { color: var(--text-3); }
+
+/* ── GRID VIEW ────────────────────────────────────── */
+.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--series-color, #E5E9EF);
+  opacity: 0; transition: opacity .2s;
+}
+.card:hover { border-color: var(--border-s); box-shadow: var(--shadow); }
+.card:hover::before { opacity: 1; }
+.card.selected { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,46,.08); }
+.card.selected::before { opacity: 1; background: var(--red); }
+
+.series-tag {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  margin-bottom: 10px; letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.tag-IX     { background: #FEF0F2; color: #9B0C22; }
+.tag-AX     { background: var(--blue-lt);   color: #1E40AF; }
+.tag-Orion  { background: var(--purple-lt); color: #5B21B6; }
+.tag-primax { background: var(--amber-lt);  color: #92400E; }
+.tag-Sirion { background: #FDF2F8;          color: #86198F; }
+.tag-Other  { background: #F8FAFC;          color: #475569; }
+.tag-ACC    { background: #F0FDF4;          color: #14532D; }
+
+.card-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 8px; }
+.card-meta { font-size: 11px; color: var(--text-4); display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+.card-meta i { font-size: 12px; }
+.warranty-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: var(--green-lt); color: #047857;
+  border-radius: 4px; font-size: 10px; font-weight: 500;
+  padding: 2px 6px; margin-top: 4px;
+}
+.card-price {
+  font-family: var(--font-d);
+  font-size: 20px; font-weight: 700;
+  color: var(--red); margin-top: 10px; letter-spacing: -.02em;
+}
+.card-price sup { font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.card-price sub { font-size: 10px; color: var(--text-4); font-weight: 400; margin-left: 2px; }
+.card-actions { display: flex; gap: 6px; margin-top: 12px; }
+.btn-detail {
+  flex: 1; height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface2); color: var(--text-3);
+  font-size: 11px; font-weight: 500; cursor: pointer;
+  transition: all .15s;
+}
+.btn-detail:hover { background: var(--surface); border-color: var(--border-s); color: var(--text-2); }
+.btn-cmp-add {
+  height: 30px; padding: 0 10px; flex-shrink: 0;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface2); color: var(--text-3);
+  font-size: 11px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; gap: 4px;
+  transition: all .15s; white-space: nowrap;
+}
+.btn-cmp-add:hover, .btn-cmp-add.on { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+/* Tier dots */
+.tier-row { display: flex; gap: 4px; margin-top: 8px; }
+.tdot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.tdot.off { background: var(--border); }
+
+/* ── LIST VIEW ────────────────────────────────────── */
+.list-view { display: flex; flex-direction: column; gap: 6px; }
+.list-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color .15s, box-shadow .15s;
+  cursor: pointer;
+}
+.list-row:hover { border-color: var(--border-s); box-shadow: var(--shadow-sm); }
+.list-row.selected { border-color: var(--red); }
+.lr-series { flex: 0 0 auto; }
+.lr-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 2; min-width: 0; }
+.lr-cell { font-size: 12px; color: var(--text-3); flex: 1; min-width: 0; }
+.lr-price { font-size: 14px; font-weight: 700; color: var(--red); flex: 0 0 110px; text-align: right; font-family: var(--font-d); }
+.lr-acts { display: flex; gap: 6px; flex: 0 0 auto; }
+
+/* ── EMPTY STATE ──────────────────────────────────── */
+.empty {
+  text-align: center; padding: 60px 20px;
+  color: var(--text-4);
+}
+.empty i { font-size: 40px; display: block; margin-bottom: 12px; opacity: .5; }
+.empty p { font-size: 14px; }
+
+/* ── MODAL OVERLAY ────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(17,24,39,.5);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 40px 16px;
+  animation: fadeIn .15s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  width: 100%; max-width: 560px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from { transform: translateY(12px); opacity: .7; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-head {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.modal-sub   { font-size: 12px; color: var(--text-4); margin-top: 3px; }
+.modal-close {
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: var(--r-sm); border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text-3);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 400; line-height: 1;
+  font-family: sans-serif; transition: all .15s;
+}
+.modal-close:hover { background: var(--red-light); border-color: var(--red-mid); color: var(--red); }
+.modal-body { padding: 20px 22px; }
+
+/* ── DETAIL MODAL INTERNALS ───────────────────────── */
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.spec-card { background: var(--surface2); border-radius: var(--r); padding: 12px 14px; }
+.spec-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-4); margin-bottom: 4px; }
+.spec-value { font-size: 15px; font-weight: 600; color: var(--text); }
+
+.price-hero {
+  background: linear-gradient(135deg, var(--red) 0%, #E8203E 100%);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.price-hero-label { font-size: 11px; color: rgba(255,255,255,.7); margin-bottom: 2px; }
+.price-hero-value { font-family: var(--font-d); font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+.price-hero-tier { display: flex; gap: 5px; align-items: center; }
+.price-hero .tdot { background: rgba(255,255,255,.4); }
+.price-hero .tdot.on { background: #fff; }
+
+.feat-section { margin-bottom: 16px; }
+.feat-section-head {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--text-4); margin-bottom: 8px; padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+.feat-section-head i { font-size: 14px; color: var(--red); }
+.feat-list { display: flex; flex-direction: column; gap: 5px; }
+.feat-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-2); line-height: 1.45; }
+.feat-item i { font-size: 14px; flex-shrink: 0; margin-top: .5px; }
+.feat-note { font-size: 10px; color: var(--text-4); margin-left: 4px; }
+
+.sales-block {
+  background: var(--red-light);
+  border: 1px solid var(--red-mid);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-top: 16px;
+}
+.sales-section { padding: 14px 16px; border-bottom: 1px solid var(--red-mid); }
+.sales-section:last-child { border-bottom: none; }
+.sales-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--red); margin-bottom: 7px;
+}
+.sales-text { font-size: 12px; color: #7F1D28; line-height: 1.65; }
+
+/* ── COMPARE MODAL ────────────────────────────────── */
+.compare-modal { max-width: 680px; }
+.cmp-table { width: 100%; border-collapse: collapse; }
+.cmp-table th {
+  padding: 14px 16px; text-align: left;
+  font-size: 12px; font-weight: 600; color: var(--text);
+  border-bottom: 2px solid var(--border);
+  background: var(--surface2);
+}
+.cmp-table th:first-child { color: var(--text-4); font-weight: 500; width: 100px; }
+.cmp-table td {
+  padding: 11px 16px; font-size: 13px; color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.cmp-table td:first-child { font-size: 11px; color: var(--text-4); background: var(--surface2); }
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-price-cell { font-family: var(--font-d); font-size: 16px; font-weight: 700; color: var(--red); }
+
+/* ── SPIN ─────────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin .7s linear infinite; }
+
+/* ── RESPONSIVE ───────────────────────────────────── */
+@media (max-width: 600px) {
+  .topbar { padding: 0 14px; }
+  .main { padding: 14px 14px 32px; }
+  .grid-view { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .lr-cell, .lr-acts .btn-detail { display: none; }
+  .modal-overlay { padding: 16px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i class="ti ti-ear"></i></div>
+      <div class="brand-text">
+        <div class="brand-name">Signia Sales Console</div>
+        <div class="brand-sub">hear.com · Retail Price List · Mar 2026</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-chip" id="status-chip">
+        <i class="ti ti-loader spin" style="font-size:11px"></i> Loading…
+      </span>
+      <button class="icon-btn" id="btn-refresh" title="Force refresh data"><i class="ti ti-refresh"></i></button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <button class="tab active" data-tab="devices"><i class="ti ti-ear"></i>Hearing Devices</button>
+      <button class="tab" data-tab="accessories"><i class="ti ti-plug"></i>Accessories</button>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input class="search-input" id="search-box" type="text" placeholder="Search model…" autocomplete="off" />
+      </div>
+      <select class="filter-select" id="f-series">
+        <option value="">All series</option>
+        <option value="IX">IX – Integrated Xperience</option>
+        <option value="AX">AX – Augmented Xperience</option>
+        <option value="Orion">Orion C&G</option>
+        <option value="primax">primax</option>
+        <option value="Sirion">Sirion Connect</option>
+        <option value="Other">Legacy / Other</option>
+      </select>
+      <select class="filter-select" id="f-form">
+        <option value="">All forms</option>
+        <option value="RIC">RIC / Slim-RIC</option>
+        <option value="BTE">BTE</option>
+        <option value="ITE">ITE / ITC / CIC</option>
+        <option value="CROS">CROS / BiCROS</option>
+      </select>
+      <select class="filter-select" id="f-price">
+        <option value="">Any price</option>
+        <option value="0-100000">Under ₹1 Lakh</option>
+        <option value="100000-200000">₹1L – ₹2L</option>
+        <option value="200000-400000">₹2L – ₹4L</option>
+        <option value="400000-800000">₹4L – ₹8L</option>
+        <option value="800000-9999999">Above ₹8L</option>
+      </select>
+      <select class="filter-select" id="f-war">
+        <option value="">Any warranty</option>
+        <option value="2">2-year warranty</option>
+        <option value="4">4-year warranty</option>
+      </select>
+      <div class="view-toggle">
+        <button class="icon-btn active" id="btn-grid" title="Grid view"><i class="ti ti-layout-grid"></i> Grid</button>
+        <button class="icon-btn" id="btn-list" title="List view"><i class="ti ti-list"></i> List</button>
+      </div>
+    </div>
+
+    <!-- FILTER CHIPS -->
+    <div class="filter-chips" id="filter-chips"></div>
+
+    <!-- COMPARE BAR -->
+    <div class="compare-bar">
+      <div class="compare-bar-label"><i class="ti ti-arrows-diff" style="font-size:16px"></i> Compare</div>
+      <div class="cmp-slots" id="cmp-slots"></div>
+      <button class="btn-cmp-go" id="btn-cmp-go" disabled>Compare</button>
+      <button class="btn-cmp-clear" id="btn-cmp-clear">Clear</button>
+    </div>
+
+    <!-- RESULT COUNT -->
+    <div class="result-count" id="result-count"></div>
+
+    <!-- CONTENT -->
+    <div id="content-area"></div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ─────────────────────────────────────────────
+// BUILT-IN FEATURES
+// ─────────────────────────────────────────────
+const BF = {
+  IX:{
+    pitch:"Signia's flagship platform — RealTime Conversation Enhancement analyzes 192,000 data points per second, locking onto speakers dynamically. The most advanced hearing technology available.",
+    idealfor:"Active customers who attend meetings, social gatherings, restaurants, or live in noisy households. Suitable for mild to severe hearing loss.",
+    objection:"If the customer questions the price — this is the only hearing aid that processes 192,000 data points per second and tracks multiple moving speakers in real time. It's a medical-grade sensory upgrade, not just amplification.",
+    technology:[
+      {name:"RealTime Conversation Enhancement",yes:true},
+      {name:"Multi-stream architecture (1000 updates/sec)",yes:true},
+      {name:"Augmented Focus — background suppression",yes:true},
+      {name:"Bluetooth direct streaming (iPhone & Android)",yes:true},
+      {name:"Signia app compatible",yes:true},
+      {name:"Own Voice Processing (OVP)",yes:true},
+      {name:"Rechargeable Li-ion — Kit models",yes:true},
+      {name:"IP68 water & dust resistance",yes:true},
+    ],
+    sound:[
+      {name:"Spatial Speech Focus",yes:true},{name:"Speech and noise management",yes:true},
+      {name:"Feedback cancellation",yes:true},{name:"Extended dynamic range",yes:true},
+      {name:"TruEar — natural ear shape simulation",yes:true},{name:"SoundBalance",yes:true},
+      {name:"SoundSmoothing",yes:true},{name:"eWindScreen",yes:true},
+    ],
+    fitting:[
+      {name:"48-channel first fit calculation",yes:true},{name:"Wireless fitting — no cables needed",yes:true},
+      {name:"Smart optimizer & data logging",yes:true},{name:"Auto-acclimatization manager",yes:true},
+      {name:"e2e wireless binaural synchronization",yes:true},{name:"Tinnitus therapy signal",yes:true},
+    ]
+  },
+  AX:{
+    pitch:"Augmented Xperience — dual-processor split processing. Speech and background sound handled on separate chips simultaneously, delivering crystal-clear voices with natural ambient awareness.",
+    idealfor:"Customers wanting premium clarity in social and work environments. Great step-up from basic aids; ideal for those who attend some noisy events but primarily work/social settings.",
+    objection:"AX uses the same split-processing research as IX but at a better price point. If the customer doesn't frequently attend large events, AX delivers outstanding results for everyday life.",
+    technology:[
+      {name:"Augmented Focus — dual split-processing",yes:true},{name:"Bluetooth direct streaming",yes:true},
+      {name:"Signia app compatible",yes:true},{name:"Own Voice Processing (OVP)",yes:true},
+      {name:"Rechargeable — Kit/Styletto models",yes:true},{name:"IP68 water & dust resistance",yes:true},
+      {name:"RealTime Conversation Enhancement",yes:false},
+    ],
+    sound:[
+      {name:"TruEar — natural ear shape simulation",yes:true},{name:"Speech and noise management",yes:true},
+      {name:"Feedback cancellation",yes:true},{name:"Extended dynamic range",yes:true},
+      {name:"SoundBalance",yes:true},{name:"SoundSmoothing",yes:true},
+      {name:"eWindScreen",yes:true},{name:"Frequency compression",yes:true},
+    ],
+    fitting:[
+      {name:"48-channel first fit calculation",yes:true},{name:"Wireless fitting",yes:true},
+      {name:"Smart optimizer & data logging",yes:true},{name:"Auto-acclimatization manager",yes:true},
+      {name:"e2e wireless",yes:true},
+    ]
+  },
+  Orion:{
+    pitch:"Orion Charge&Go — premium rechargeable performance for the essentials segment. P68 rated, wireless fitting, 48-channel first fit. No batteries, no cables, reliable all-day hearing.",
+    idealfor:"First-time hearing aid users or cost-conscious customers who want rechargeable convenience with reliable Signia sound quality.",
+    objection:"No battery hassle — just place in the charger overnight. The P68 rating handles daily sweat and moisture. Signia quality at an accessible price.",
+    technology:[
+      {name:"Rechargeable Li-ion — no batteries ever",yes:true},{name:"Signia app compatible",yes:true},
+      {name:"miniPocket remote compatible",yes:true},{name:"InSituGram — in-situ audiometry",yes:true},
+      {name:"AutoFit",yes:true},{name:"P68 dust & sweat resistant",yes:true},
+      {name:"Bluetooth direct streaming",yes:false},{name:"Own Voice Processing",yes:false},
+    ],
+    sound:[
+      {name:"TruEar",yes:true},{name:"SoundBalance",yes:true},
+      {name:"SoundSmoothing (200 level only)",yes:true},{name:"Speech and noise management",yes:true},
+      {name:"Feedback cancellation",yes:true},{name:"Frequency compression",yes:true},
+      {name:"Extended dynamic range",yes:true},
+    ],
+    fitting:[
+      {name:"48-channel first fit calculation",yes:true},{name:"Wireless fitting",yes:true},
+      {name:"Smart optimizer & data logging",yes:true},{name:"e2e wireless — 200 & 100 levels",yes:true},
+    ]
+  },
+  Sirion:{
+    pitch:"Sirion Connect brings split-processing to the essentials tier with Bluetooth and IP68 protection. Speech stays crisp as environments get louder. Premium finish, smart technology, essential price.",
+    idealfor:"Budget-conscious customers who still want Bluetooth connectivity, smart sound processing and a premium looking device.",
+    objection:"Sirion Connect offers Bluetooth and split-processing at ₹32,990 — arguably the most feature-rich entry-level hearing aid in the market right now.",
+    technology:[
+      {name:"Split processing — speech + ambient separately",yes:true},{name:"Bluetooth streaming",yes:true},
+      {name:"Signia app compatible",yes:true},{name:"IP68 water & dust resistant",yes:true},
+      {name:"Wireless fitting",yes:true},{name:"48-channel first fit",yes:true},
+      {name:"Rechargeable",yes:false},
+    ],
+    sound:[
+      {name:"Split-processing clarity in quiet",yes:true},{name:"Focus in noise",yes:true},
+      {name:"Versatility across soundscapes",yes:true},{name:"Feedback cancellation",yes:true},
+    ],
+    fitting:[
+      {name:"Wireless fitting — no cables",yes:true},{name:"48-channel first fit precision",yes:true},
+      {name:"Tailored control via Signia app",yes:true},
+    ]
+  },
+  primax:{
+    pitch:"primax — Signia's proven essential platform. Reliable, straightforward hearing support across custom, BTE and RIC formats. Simple to use, simple to fit.",
+    idealfor:"Older customers or first-time users who want dependable amplification without the complexity of apps or Bluetooth. Budget-sensitive households.",
+    objection:"primax keeps things simple — no apps to learn, no charging cables. Just dependable hearing support. It's a great gateway device before upgrading to a connected platform.",
+    technology:[
+      {name:"Proven Signia processing platform",yes:true},{name:"Multiple form factors (BTE, RIC, Custom)",yes:true},
+      {name:"Wireless fitting — Essential tier",yes:true,note:"Essential tier only"},
+      {name:"Bluetooth streaming",yes:false},{name:"App compatible",yes:false},{name:"Rechargeable",yes:false},
+    ],
+    sound:[
+      {name:"Speech and noise management",yes:true},{name:"Feedback cancellation",yes:true},
+      {name:"Frequency compression",yes:true},{name:"Directional microphone",yes:true},
+    ],
+    fitting:[{name:"Custom shell options",yes:true},{name:"Telecoil support",yes:true}]
+  },
+  Other:{
+    pitch:"Previous-generation Signia X/NX-series devices. Proven performance at significantly reduced pricing — excellent value for budget-sensitive customers who trust Signia quality.",
+    idealfor:"Cost-sensitive customers or those upgrading from very old devices who want Signia reliability without flagship pricing.",
+    objection:"Proven Signia technology at a lower price. Perfect entry point. Once they experience the difference, upgrading to IX/AX becomes an easy conversation.",
+    technology:[
+      {name:"Proven Signia platform",yes:true},{name:"Multiple form factor options",yes:true},
+      {name:"Bluetooth — select models",yes:true},{name:"Rechargeable — Kit models",yes:true},
+    ],
+    sound:[{name:"Speech and noise management",yes:true},{name:"Feedback cancellation",yes:true},{name:"Directional microphone",yes:true}],
+    fitting:[{name:"Standard fitting range",yes:true}]
+  },
+  ACC:{
+    pitch:"Signia accessories extend and enhance the hearing experience. TV streamers, remote mics, chargers — each designed to integrate seamlessly with Signia hearing aids.",
+    idealfor:"Existing Signia hearing aid users who want to improve specific listening situations — TV watching, one-on-one meetings, or recharging convenience.",
+    objection:"Accessories are a natural upsell. If the customer mentions TV is a struggle, the TV Sound streamer directly solves it and dramatically increases satisfaction with their hearing aids.",
+    technology:[{name:"Signia ecosystem integration",yes:true},{name:"App controlled where applicable",yes:true},{name:"1-year warranty",yes:true}],
+    sound:[],fitting:[]
+  }
+};
+
+// ─────────────────────────────────────────────
+// BUILT-IN DEVICES
+// ─────────────────────────────────────────────
+const BD=[
+  {id:'d1',name:'Kit Styletto 7IX',series:'IX',form:'Slim-RIC',channels:48,fitting:'10-110',warranty:4,price:724990,category:'devices'},
+  {id:'d2',name:'Kit Styletto 5IX',series:'IX',form:'Slim-RIC',channels:36,fitting:'10-110',warranty:4,price:499990,category:'devices'},
+  {id:'d3',name:'Kit Styletto 3IX',series:'IX',form:'Slim-RIC',channels:32,fitting:'10-110',warranty:2,price:349990,category:'devices'},
+  {id:'d4',name:'Kit Styletto 2IX',series:'IX',form:'Slim-RIC',channels:24,fitting:'10-110',warranty:2,price:209990,category:'devices'},
+  {id:'d5',name:'Kit Styletto 1IX',series:'IX',form:'Slim-RIC',channels:16,fitting:'10-110',warranty:2,price:149990,category:'devices'},
+  {id:'d6',name:'Kit Pure C&G BCT 7IX',series:'IX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:799990,category:'devices'},
+  {id:'d7',name:'Kit Pure C&G BCT 5IX',series:'IX',form:'RIC',channels:36,fitting:'10-115',warranty:4,price:529990,category:'devices'},
+  {id:'d8',name:'Kit Pure C&G BCT 3IX',series:'IX',form:'RIC',channels:32,fitting:'10-115',warranty:2,price:369990,category:'devices'},
+  {id:'d9',name:'Kit Pure C&G BCT 2IX',series:'IX',form:'RIC',channels:24,fitting:'10-115',warranty:2,price:209990,category:'devices'},
+  {id:'d10',name:'Kit Pure C&G BCT 1IX',series:'IX',form:'RIC',channels:16,fitting:'10-115',warranty:2,price:149990,category:'devices'},
+  {id:'d11',name:'Pure C&G BCT 7IX',series:'IX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:409990,category:'devices'},
+  {id:'d12',name:'Pure C&G BCT 5IX',series:'IX',form:'RIC',channels:36,fitting:'10-115',warranty:4,price:279990,category:'devices'},
+  {id:'d13',name:'Pure C&G BCT 3IX',series:'IX',form:'RIC',channels:32,fitting:'10-115',warranty:2,price:189990,category:'devices'},
+  {id:'d14',name:'Pure C&G BCT 2IX',series:'IX',form:'RIC',channels:24,fitting:'10-115',warranty:2,price:109990,category:'devices'},
+  {id:'d15',name:'Pure C&G BCT 1IX',series:'IX',form:'RIC',channels:16,fitting:'10-115',warranty:2,price:84990,category:'devices'},
+  {id:'d16',name:'Kit Pure C&G 7IX / T 7IX',series:'IX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:769990,category:'devices'},
+  {id:'d17',name:'Kit Pure C&G 5IX / T 5IX',series:'IX',form:'RIC',channels:36,fitting:'10-115',warranty:4,price:479990,category:'devices'},
+  {id:'d18',name:'Kit Pure C&G 3IX / T 3IX',series:'IX',form:'RIC',channels:32,fitting:'10-115',warranty:2,price:346990,category:'devices'},
+  {id:'d19',name:'Pure C&G 7IX / T 7IX',series:'IX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:389990,category:'devices'},
+  {id:'d20',name:'Pure C&G 5IX / T 5IX',series:'IX',form:'RIC',channels:36,fitting:'10-115',warranty:4,price:249990,category:'devices'},
+  {id:'d21',name:'Pure C&G 3IX / T 3IX',series:'IX',form:'RIC',channels:32,fitting:'10-115',warranty:2,price:179990,category:'devices'},
+  {id:'d22',name:'Pure C&G 1IX / T 1IX',series:'IX',form:'RIC',channels:16,fitting:'10-115',warranty:2,price:77990,category:'devices'},
+  {id:'d23',name:'Kit Motion C&G M/P/SP 7IX',series:'IX',form:'BTE',channels:'48/36',fitting:'10-120',warranty:4,price:709990,category:'devices'},
+  {id:'d24',name:'Kit Motion C&G M/P/SP 5IX',series:'IX',form:'BTE',channels:'36/36',fitting:'10-120',warranty:4,price:445990,category:'devices'},
+  {id:'d25',name:'Kit Motion C&G M/P/SP 3IX',series:'IX',form:'BTE',channels:'32/32',fitting:'10-120',warranty:2,price:239990,category:'devices'},
+  {id:'d26',name:'Kit Motion C&G M/P/SP 2IX',series:'IX',form:'BTE',channels:'24/24',fitting:'10-120',warranty:2,price:179990,category:'devices'},
+  {id:'d27',name:'Motion C&G M/P/SP 7IX',series:'IX',form:'BTE',channels:'48/36',fitting:'10-120',warranty:4,price:364990,category:'devices'},
+  {id:'d28',name:'Motion C&G M/P/SP 5IX',series:'IX',form:'BTE',channels:'36/36',fitting:'10-120',warranty:4,price:232990,category:'devices'},
+  {id:'d29',name:'Motion C&G M/P/SP 3IX',series:'IX',form:'BTE',channels:'32/32',fitting:'10-120',warranty:2,price:129990,category:'devices'},
+  {id:'d30',name:'Kit Silk C&G 7IX',series:'IX',form:'Instant Fit CIC',channels:48,fitting:'10-80',warranty:4,price:724990,category:'devices'},
+  {id:'d31',name:'Kit Silk C&G 5IX',series:'IX',form:'Instant Fit CIC',channels:36,fitting:'10-80',warranty:4,price:433990,category:'devices'},
+  {id:'d32',name:'Kit Silk C&G 3IX',series:'IX',form:'Instant Fit CIC',channels:32,fitting:'10-80',warranty:2,price:314990,category:'devices'},
+  {id:'d33',name:'Kit Insio C&G CIC 7IX',series:'IX',form:'CIC',channels:48,fitting:'10-110',warranty:4,price:769990,category:'devices'},
+  {id:'d34',name:'Kit Insio C&G CIC 5IX',series:'IX',form:'CIC',channels:36,fitting:'10-110',warranty:4,price:479990,category:'devices'},
+  {id:'d35',name:'Insio C&G CIC 7IX',series:'IX',form:'CIC',channels:48,fitting:'10-110',warranty:4,price:389990,category:'devices'},
+  {id:'d36',name:'Insio 7IX',series:'IX',form:'ITC/ITE/CIC/IIC',channels:48,fitting:'10-100',warranty:4,price:325990,category:'devices'},
+  {id:'d37',name:'Insio 5IX',series:'IX',form:'ITC/ITE/CIC/IIC',channels:36,fitting:'10-100',warranty:4,price:194990,category:'devices'},
+  {id:'d38',name:'Kit Active Pro IX',series:'IX',form:'Instant Fit ITE',channels:48,fitting:'10-80',warranty:4,price:324990,category:'devices'},
+  {id:'d39',name:'Kit Active IX',series:'IX',form:'Instant Fit ITE',channels:16,fitting:'10-80',warranty:2,price:159990,category:'devices'},
+  {id:'d40',name:'Kit Active Pro CROS IX',series:'IX',form:'Instant Fit ITE',channels:null,fitting:'10-80',warranty:'4yr HA / 1yr CROS',price:212990,category:'devices'},
+  {id:'d41',name:'Kit Styletto CROS 7IX',series:'IX',form:'Slim-RIC',channels:null,fitting:'—',warranty:'4yr HA / 1yr CROS',price:412990,category:'devices'},
+  {id:'d42',name:'Kit Styletto CROS 5IX',series:'IX',form:'Slim-RIC',channels:null,fitting:'—',warranty:'4yr HA / 1yr CROS',price:299990,category:'devices'},
+  {id:'d43',name:'Kit Styletto 7AX',series:'AX',form:'Slim-RIC',channels:48,fitting:'10-110',warranty:4,price:699990,category:'devices'},
+  {id:'d44',name:'Kit Styletto 5AX',series:'AX',form:'Slim-RIC',channels:32,fitting:'10-110',warranty:4,price:468990,category:'devices'},
+  {id:'d45',name:'Kit Styletto 3AX',series:'AX',form:'Slim-RIC',channels:24,fitting:'10-110',warranty:2,price:342990,category:'devices'},
+  {id:'d46',name:'Kit Styletto 2AX',series:'AX',form:'Slim-RIC',channels:16,fitting:'10-110',warranty:2,price:199990,category:'devices'},
+  {id:'d47',name:'Kit Styletto 1AX',series:'AX',form:'Slim-RIC',channels:16,fitting:'10-110',warranty:2,price:139990,category:'devices'},
+  {id:'d48',name:'Kit Pure C&G 7AX / T 7AX',series:'AX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:745990,category:'devices'},
+  {id:'d49',name:'Kit Pure C&G 5AX / T 5AX',series:'AX',form:'RIC',channels:32,fitting:'10-115',warranty:4,price:464990,category:'devices'},
+  {id:'d50',name:'Pure C&G 7AX / T 7AX',series:'AX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:380990,category:'devices'},
+  {id:'d51',name:'Pure C&G 5AX / T 5AX',series:'AX',form:'RIC',channels:32,fitting:'10-115',warranty:4,price:239990,category:'devices'},
+  {id:'d52',name:'Pure 312 7AX',series:'AX',form:'RIC',channels:48,fitting:'10-115',warranty:4,price:330990,category:'devices'},
+  {id:'d53',name:'Pure 312 5AX',series:'AX',form:'RIC',channels:32,fitting:'10-115',warranty:4,price:209990,category:'devices'},
+  {id:'d54',name:'Pure 312 3AX',series:'AX',form:'RIC',channels:24,fitting:'10-115',warranty:2,price:149990,category:'devices'},
+  {id:'d55',name:'Kit Insio C&G 7AX',series:'AX',form:'ITC/ITE',channels:48,fitting:'10-110',warranty:4,price:745990,category:'devices'},
+  {id:'d56',name:'Insio C&G 7AX',series:'AX',form:'ITC/ITE',channels:48,fitting:'10-110',warranty:4,price:380990,category:'devices'},
+  {id:'d57',name:'Intuis 4.7 SP/P/M',series:'AX',form:'BTE',channels:48,fitting:'10-120',warranty:4,price:215990,category:'devices'},
+  {id:'d58',name:'Intuis 4.5 SP/P/M',series:'AX',form:'BTE',channels:32,fitting:'10-120',warranty:4,price:136990,category:'devices'},
+  {id:'d59',name:'Intuis 4.3 SP/P/M',series:'AX',form:'BTE',channels:24,fitting:'10-120',warranty:2,price:79990,category:'devices'},
+  {id:'d60',name:'Intuis 4.2 SP/P/M',series:'AX',form:'BTE',channels:16,fitting:'10-120',warranty:2,price:43990,category:'devices'},
+  {id:'d61',name:'Intuis 4.0 SP/P/M',series:'AX',form:'BTE',channels:12,fitting:'10-120',warranty:2,price:31990,category:'devices'},
+  {id:'d62',name:'Orion C&G 200',series:'Orion',form:'RIC',channels:16,fitting:'10-115',warranty:2,price:42990,category:'devices'},
+  {id:'d63',name:'Orion C&G 100',series:'Orion',form:'RIC',channels:16,fitting:'10-115',warranty:2,price:40990,category:'devices'},
+  {id:'d64',name:'Orion C&G P/SP 200',series:'Orion',form:'BTE',channels:16,fitting:'10-120',warranty:2,price:42990,category:'devices'},
+  {id:'d65',name:'Orion C&G P/SP 100',series:'Orion',form:'BTE',channels:16,fitting:'10-120',warranty:2,price:40990,category:'devices'},
+  {id:'d66',name:'Sirion Connect 75',series:'Sirion',form:'RIC',channels:12,fitting:'10-115',warranty:2,price:32990,category:'devices'},
+  {id:'d67',name:'Sirion Connect P 75',series:'Sirion',form:'BTE',channels:12,fitting:'10-115',warranty:2,price:32990,category:'devices'},
+  {id:'d68',name:'Sirion Connect SP 75',series:'Sirion',form:'BTE',channels:12,fitting:'10-120',warranty:2,price:32990,category:'devices'},
+  {id:'d69',name:'Intuis 3 Custom',series:'primax',form:'ITE/ITC/CIC',channels:12,fitting:'10-110',warranty:2,price:31990,category:'devices'},
+  {id:'d70',name:'Intuis 3 312',series:'primax',form:'RIC',channels:12,fitting:'10-115',warranty:2,price:26990,category:'devices'},
+  {id:'d71',name:'Intuis 3 SP',series:'primax',form:'BTE',channels:12,fitting:'20-120',warranty:2,price:26990,category:'devices'},
+  {id:'d72',name:'Prompt Custom',series:'primax',form:'ITC/CIC',channels:8,fitting:'10-110',warranty:2,price:26990,category:'devices'},
+  {id:'d73',name:'Prompt SP',series:'primax',form:'BTE',channels:8,fitting:'20-120',warranty:2,price:20990,category:'devices'},
+  {id:'d74',name:'Kit Motion C&G 7X/P 7X/SP 7X',series:'Other',form:'BTE',channels:'48/48/34',fitting:'10-120',warranty:4,price:650990,category:'devices'},
+  {id:'d75',name:'Silk 7X',series:'Other',form:'Instant Fit CIC',channels:48,fitting:'10-80',warranty:4,price:314990,category:'devices'},
+  {id:'d76',name:'Silk 5X',series:'Other',form:'Instant Fit CIC',channels:32,fitting:'10-80',warranty:4,price:188990,category:'devices'},
+  {id:'d77',name:'Insio 7NX',series:'Other',form:'ITE/ITC/CIC/IIC',channels:48,fitting:'10-110',warranty:4,price:314990,category:'devices'},
+];
+const BA=[
+  {id:'a1',name:'TV Sound',series:'ACC',form:'Streamer',channels:null,fitting:'—',warranty:1,price:17700,category:'accessories'},
+  {id:'a2',name:'StreamLine Mic',series:'ACC',form:'Remote Mic',channels:null,fitting:'—',warranty:1,price:22000,category:'accessories'},
+  {id:'a3',name:'StreamLine TV',series:'ACC',form:'Streamer',channels:null,fitting:'—',warranty:1,price:19470,category:'accessories'},
+  {id:'a4',name:'miniPocket',series:'ACC',form:'Remote Control',channels:null,fitting:'—',warranty:1,price:7670,category:'accessories'},
+  {id:'a5',name:'Active IX Charger',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:11990,category:'accessories'},
+  {id:'a6',name:'Styletto IX Charger',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:11990,category:'accessories'},
+  {id:'a7',name:'Dry&Clean Charger Styletto',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:11990,category:'accessories'},
+  {id:'a8',name:'Dry&Clean Charger Pure',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:11990,category:'accessories'},
+  {id:'a9',name:'Silk Charger',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:11990,category:'accessories'},
+  {id:'a10',name:'Pure Portable Charger',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:7990,category:'accessories'},
+  {id:'a11',name:'Desktop Charger Pure',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:5990,category:'accessories'},
+  {id:'a12',name:'Multi-Charger',series:'ACC',form:'Charger',channels:null,fitting:'—',warranty:1,price:4490,category:'accessories'},
+  {id:'a13',name:'S miniReceiver 2.0 Left/Right',series:'ACC',form:'miniReceiver',channels:null,fitting:'—',warranty:1,price:5890,category:'accessories'},
+  {id:'a14',name:'M miniReceiver 2.0 Left/Right',series:'ACC',form:'miniReceiver',channels:null,fitting:'—',warranty:1,price:5890,category:'accessories'},
+  {id:'a15',name:'HP miniReceiver 2.0 Left/Right',series:'ACC',form:'miniReceiver',channels:null,fitting:'—',warranty:1,price:5890,category:'accessories'},
+  {id:'a16',name:'Sleeves Vented XS/S/M/L (6pcs)',series:'ACC',form:'EarWear',channels:null,fitting:'—',warranty:null,price:1168,category:'accessories'},
+  {id:'a17',name:'Click Domes Open 8/10mm (6pcs)',series:'ACC',form:'EarWear',channels:null,fitting:'—',warranty:null,price:932,category:'accessories'},
+  {id:'a18',name:'Styletto IX Transmitter (CROS)',series:'ACC',form:'CROS Transmitter',channels:null,fitting:'—',warranty:1,price:39990,category:'accessories'},
+  {id:'a19',name:'Silk C&G IX Transmitter (CROS)',series:'ACC',form:'CROS Transmitter',channels:null,fitting:'—',warranty:1,price:39990,category:'accessories'},
+  {id:'a20',name:'Receiver Mold',series:'ACC',form:'Fitting',channels:null,fitting:'—',warranty:null,price:1168,category:'accessories'},
+  {id:'a21',name:'Colour Exchange Kit',series:'ACC',form:'Misc',channels:null,fitting:'—',warranty:null,price:1522,category:'accessories'},
+  {id:'a22',name:'Signia #675 Battery',series:'ACC',form:'Battery',channels:null,fitting:'—',warranty:null,price:51,category:'accessories'},
+  {id:'a23',name:'Signia #13 Battery',series:'ACC',form:'Battery',channels:null,fitting:'—',warranty:null,price:51,category:'accessories'},
+];
+
+// ─────────────────────────────────────────────
+// !! CONFIGURATION — paste your Apps Script URL here !!
+// ─────────────────────────────────────────────
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyu5ZS8QHk0TvFKPjAFE_HWpskaXpRe4Io5UxMYCMPtZv-dbf0NpW3K1EaPi4_1IfSr/exec';
+
+// ─────────────────────────────────────────────
+// CACHE
+// ─────────────────────────────────────────────
+const CK_DATA='sg_data_v3', CK_VER='sg_ver_v3';
+const saveCache=(d,v)=>{ try{localStorage.setItem(CK_DATA,JSON.stringify(d));localStorage.setItem(CK_VER,v);}catch(e){} };
+const loadCache=()=>{ try{const d=localStorage.getItem(CK_DATA);return d?JSON.parse(d):null;}catch(e){return null;} };
+const cachedVer=()=>localStorage.getItem(CK_VER)||'';
+const clearCache=()=>{ localStorage.removeItem(CK_DATA);localStorage.removeItem(CK_VER); };
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let allData=[], featMap={}, viewMode='grid', activeTab='devices', cmpList=[];
+
+// ─────────────────────────────────────────────
+// STATUS
+// ─────────────────────────────────────────────
+function setStatus(type,html){
+  const el=document.getElementById('status-chip');
+  el.className='status-chip '+type; el.innerHTML=html;
+}
+
+// ─────────────────────────────────────────────
+// INIT / DATA FETCH
+// ─────────────────────────────────────────────
+async function init(force=false){
+  setStatus('','<i class="ti ti-loader spin" style="font-size:11px"></i> Checking…');
+  try{
+    // 1. Lightweight version ping
+    const vRes=await fetch(SHEET_URL+'?action=version');
+    const vData=await vRes.json();
+    const remoteVer=vData.version||'';
+
+    if(!force && remoteVer && remoteVer===cachedVer()){
+      const cached=loadCache();
+      if(cached?.devices?.length){
+        allData=[...cached.devices,...cached.accessories];
+        featMap={...BF,...(cached.features||{})};
+        const ts=fmtTs(remoteVer);
+        setStatus('cached',`<i class="ti ti-database" style="font-size:11px"></i> Cached · ${ts}`);
+        render(); return;
+      }
+    }
+
+    // 2. Full data fetch
+    setStatus('','<i class="ti ti-loader spin" style="font-size:11px"></i> Loading…');
+    const dRes=await fetch(SHEET_URL+'?action=full');
+    const full=await dRes.json();
+    if(full.error) throw new Error(full.error);
+    if(!Array.isArray(full.devices)||!Array.isArray(full.accessories)) throw new Error('Unexpected format');
+
+    const sf=full.features||{};
+    featMap={...BF,...sf};
+    allData=[...full.devices,...full.accessories];
+    saveCache({devices:full.devices,accessories:full.accessories,features:sf}, full.version||remoteVer);
+    const ts=fmtTs(full.version||Date.now());
+    setStatus('live',`<i class="ti ti-circle-check" style="font-size:11px"></i> Live · ${ts}`);
+    render();
+
+  }catch(err){
+    const cached=loadCache();
+    if(cached?.devices?.length){
+      allData=[...cached.devices,...cached.accessories];
+      featMap={...BF,...(cached.features||{})};
+      setStatus('cached',`<i class="ti ti-database" style="font-size:11px"></i> Cached`);
+      render(); return;
+    }
+    setStatus('error',`<i class="ti ti-alert-circle" style="font-size:11px"></i> Sheet error`);
+    document.getElementById('content-area').innerHTML=`<div class="empty"><i class="ti ti-alert-circle"></i><p>Could not load data from the sheet. Please try refreshing.</p></div>`;
+  }
+}
+function fmtTs(ts){
+  try{
+    const d=new Date(isNaN(ts)?ts:Number(ts));
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+
+// ─────────────────────────────────────────────
+// FILTERS
+// ─────────────────────────────────────────────
+const fv=id=>document.getElementById(id).value;
+function getFiltered(){
+  const q=(fv('search-box')||'').toLowerCase();
+  const ser=fv('f-series'), form=fv('f-form'), price=fv('f-price'), war=fv('f-war');
+  return allData.filter(d=>{
+    if(activeTab==='devices'&&d.category!=='devices') return false;
+    if(activeTab==='accessories'&&d.category!=='accessories') return false;
+    if(q&&!(d.name||'').toLowerCase().includes(q)) return false;
+    if(ser&&d.series!==ser) return false;
+    if(form){
+      const f=(d.form||'')+(d.name||'');
+      if(form==='RIC'&&!/RIC/.test(f)) return false;
+      if(form==='BTE'&&!/BTE/.test(f)) return false;
+      if(form==='ITE'&&!/ITE|ITC|CIC/.test(f)) return false;
+      if(form==='CROS'&&!/CROS/.test(f)) return false;
+    }
+    if(price){ const[mn,mx]=price.split('-').map(Number); if((d.price||0)<mn||(d.price||0)>mx) return false; }
+    if(war){ const w=d.warranty; if(typeof w==='number'&&String(w)!==war) return false; }
+    return true;
+  });
+}
+
+// ─────────────────────────────────────────────
+// FORMAT HELPERS
+// ─────────────────────────────────────────────
+const fmt=v=>'₹'+Math.round(v||0).toLocaleString('en-IN');
+const SL={IX:'Integrated Xperience',AX:'Augmented Xperience',Orion:'Orion C&G',primax:'primax',Sirion:'Sirion Connect',Other:'Legacy',ACC:'Accessory'};
+function warrantyStr(w){ return w?(typeof w==='number'?w+'-year warranty':w):'—'; }
+
+// ─────────────────────────────────────────────
+// FILTER CHIPS
+// ─────────────────────────────────────────────
+function renderChips(){
+  const chips=document.getElementById('filter-chips');
+  const items=[];
+  const ser=fv('f-series'),form=fv('f-form'),price=fv('f-price'),war=fv('f-war');
+  if(ser) items.push({l:ser,c:()=>{document.getElementById('f-series').value='';render();}});
+  if(form) items.push({l:'Form: '+form,c:()=>{document.getElementById('f-form').value='';render();}});
+  if(price){ const[a,b]=price.split('-'); items.push({l:`₹${Number(a).toLocaleString('en-IN')} – ₹${Number(b).toLocaleString('en-IN')}`,c:()=>{document.getElementById('f-price').value='';render();}}); }
+  if(war) items.push({l:war+'yr warranty',c:()=>{document.getElementById('f-war').value='';render();}});
+  chips.innerHTML=items.map((it,i)=>`<span class="chip">${it.l}<i class="ti ti-x chip-x" data-ci="${i}"></i></span>`).join('');
+  chips.querySelectorAll('[data-ci]').forEach(el=>el.addEventListener('click',()=>items[+el.dataset.ci].c()));
+}
+
+// ─────────────────────────────────────────────
+// COMPARE SLOTS
+// ─────────────────────────────────────────────
+function renderSlots(){
+  const s=document.getElementById('cmp-slots');
+  const btn=document.getElementById('btn-cmp-go');
+  s.innerHTML=[0,1,2].map(i=>{
+    const it=cmpList[i];
+    return it?`<span class="cmp-slot filled">${it.name.length>18?it.name.slice(0,18)+'…':it.name}<i class="ti ti-x" data-cid="${it.id}" style="cursor:pointer"></i></span>`
+             :`<span class="cmp-slot">Slot ${i+1}</span>`;
+  }).join('');
+  btn.disabled=cmpList.length<2;
+  s.querySelectorAll('[data-cid]').forEach(el=>el.addEventListener('click',()=>{cmpList=cmpList.filter(x=>x.id!==el.dataset.cid);render();}));
+}
+
+function toggleCmp(id){
+  const item=allData.find(d=>d.id===id); if(!item) return;
+  const idx=cmpList.findIndex(x=>x.id===id);
+  if(idx>-1) cmpList.splice(idx,1); else if(cmpList.length<3) cmpList.push(item);
+  render();
+}
+
+// ─────────────────────────────────────────────
+// CARD / ROW HTML
+// ─────────────────────────────────────────────
+function tierDots(name){
+  const m=name.match(/(\d)(?:IX|AX|X|NX)$/);
+  if(!m) return '';
+  const n=parseInt(m[1]);
+  return `<div class="tier-row">${[7,5,3,2,1].map(v=>`<div class="tdot${v<=n?'':' off'}"></div>`).join('')}</div>`;
+}
+
+function cardHtml(d){
+  const inC=cmpList.some(x=>x.id===d.id);
+  const wStr=warrantyStr(d.warranty);
+  const priceStr=fmt(d.price);
+  return `<div class="card${inC?' selected':''}" data-id="${d.id}" style="--series-color:${seriesColor(d.series)}">
+    <span class="series-tag tag-${d.series}">${d.series}</span>
+    <div class="card-name">${d.name}</div>
+    <div class="card-meta"><i class="ti ti-device-audio"></i>${d.form||'—'}</div>
+    ${d.channels?`<div class="card-meta"><i class="ti ti-sliders"></i>${d.channels} ch · ${d.fitting||'—'} dB</div>`:''}
+    ${d.warranty?`<div class="warranty-tag"><i class="ti ti-shield-check" style="font-size:11px"></i>${wStr}</div>`:''}
+    ${tierDots(d.name)}
+    <div class="card-price"><sup>₹</sup>${Math.round(d.price||0).toLocaleString('en-IN')}<sub>MRP</sub></div>
+    <div class="card-actions">
+      <button class="btn-detail" data-detail="${d.id}">View details</button>
+      <button class="btn-cmp-add${inC?' on':''}" data-compare="${d.id}" title="${inC?'Remove from compare':'Add to compare'}">
+        <i class="ti ti-${inC?'check':'plus'}" style="font-size:13px"></i>${inC?'Added':'Compare'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function listRowHtml(d){
+  const inC=cmpList.some(x=>x.id===d.id);
+  return `<div class="list-row${inC?' selected':''}" data-id="${d.id}">
+    <span class="series-tag tag-${d.series} lr-series">${d.series}</span>
+    <div class="lr-name">${d.name}</div>
+    <div class="lr-cell">${d.form||'—'}</div>
+    <div class="lr-cell">${d.channels?d.channels+' ch':'—'}</div>
+    <div class="lr-cell">${warrantyStr(d.warranty)}</div>
+    <div class="lr-price">${fmt(d.price)}</div>
+    <div class="lr-acts">
+      <button class="btn-detail" data-detail="${d.id}">Details</button>
+      <button class="btn-cmp-add${inC?' on':''}" data-compare="${d.id}" title="Compare">
+        <i class="ti ti-${inC?'check':'plus'}" style="font-size:13px"></i>${inC?'Added':'Compare'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function seriesColor(s){
+  return {IX:'#C8102E',AX:'#1A56DB',Orion:'#7C3AED',primax:'#B45309',Sirion:'#86198F',Other:'#64748B',ACC:'#059669'}[s]||'#9CA3AF';
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render(){
+  renderChips(); renderSlots();
+  const filtered=getFiltered();
+  document.getElementById('result-count').innerHTML=`<strong>${filtered.length}</strong> product${filtered.length!==1?'s':''}`;
+  const ca=document.getElementById('content-area');
+  if(!filtered.length){
+    ca.innerHTML=`<div class="empty"><i class="ti ti-mood-empty"></i><p>No products match your filters.</p></div>`;
+    return;
+  }
+  ca.innerHTML=viewMode==='grid'
+    ?`<div class="grid-view">${filtered.map(cardHtml).join('')}</div>`
+    :`<div class="list-view">${filtered.map(listRowHtml).join('')}</div>`;
+  ca.querySelectorAll('[data-detail]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();openDetail(el.dataset.detail);}));
+  ca.querySelectorAll('[data-compare]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();toggleCmp(el.dataset.compare);}));
+}
+
+// ─────────────────────────────────────────────
+// DETAIL MODAL
+// ─────────────────────────────────────────────
+function featRow(f){
+  const yes=f.yes===true||f.yes==='TRUE'||f.yes===1;
+  return `<div class="feat-item">
+    <i class="ti ti-${yes?'circle-check':'circle-x'}" style="color:${yes?'var(--green)':'var(--border-s)'}"></i>
+    <span>${f.name}${f.note?`<span class="feat-note">(${f.note})</span>`:''}</span>
+  </div>`;
+}
+
+function openDetail(id){
+  const item=allData.find(d=>d.id===id); if(!item) return;
+  const fi=featMap[item.series]||BF[item.series]||BF.ACC;
+  const wl=warrantyStr(item.warranty);
+  const m=item.name.match(/(\d)(?:IX|AX|X|NX)$/);
+  const tierN=m?parseInt(m[1]):0;
+  const dots=tierN>0?`<div class="price-hero-tier">${[7,5,3,2,1].map(v=>`<div class="tdot${v<=tierN?' on':''}" title="Level ${v}"></div>`).join('')}</div>`:'';
+
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay'; overlay.id='modal-overlay';
+  overlay.innerHTML=`
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div style="flex:1;min-width:0">
+          <span class="series-tag tag-${item.series}">${SL[item.series]||item.series}</span>
+          <div class="modal-title">${item.name}</div>
+          <div class="modal-sub">${item.form||'—'}${item.channels?' · '+item.channels+' channels':''}</div>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="price-hero">
+          <div>
+            <div class="price-hero-label">MRP (incl. of all taxes)</div>
+            <div class="price-hero-value">${fmt(item.price)}</div>
+          </div>
+          ${dots}
+        </div>
+        <div class="spec-grid">
+          <div class="spec-card"><div class="spec-label">Form factor</div><div class="spec-value">${item.form||'—'}</div></div>
+          <div class="spec-card"><div class="spec-label">Channels</div><div class="spec-value">${item.channels||'—'}</div></div>
+          <div class="spec-card"><div class="spec-label">Fitting range</div><div class="spec-value">${item.fitting||'—'} dB</div></div>
+          <div class="spec-card"><div class="spec-label">Warranty</div><div class="spec-value">${wl}</div></div>
+        </div>
+        ${fi.technology?.length?`<div class="feat-section"><div class="feat-section-head"><i class="ti ti-cpu"></i>Technology & connectivity</div><div class="feat-list">${fi.technology.map(featRow).join('')}</div></div>`:''}
+        ${fi.sound?.length?`<div class="feat-section"><div class="feat-section-head"><i class="ti ti-wave-sine"></i>Sound processing</div><div class="feat-list">${fi.sound.map(featRow).join('')}</div></div>`:''}
+        ${fi.fitting?.length?`<div class="feat-section"><div class="feat-section-head"><i class="ti ti-adjustments"></i>Fitting & customisation</div><div class="feat-list">${fi.fitting.map(featRow).join('')}</div></div>`:''}
+        <div class="sales-block">
+          <div class="sales-section">
+            <div class="sales-tag"><i class="ti ti-target" style="font-size:13px"></i>Ideal for</div>
+            <div class="sales-text">${fi.idealfor||fi.idealFor||'—'}</div>
+          </div>
+          <div class="sales-section">
+            <div class="sales-tag"><i class="ti ti-speakerphone" style="font-size:13px"></i>Sales pitch</div>
+            <div class="sales-text">${fi.pitch||'—'}</div>
+          </div>
+          <div class="sales-section">
+            <div class="sales-tag"><i class="ti ti-shield" style="font-size:13px"></i>Objection handling</div>
+            <div class="sales-text">${fi.objection||'—'}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#modal-close').addEventListener('click',closeModal);
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown',escHandler);
+}
+
+function escHandler(e){ if(e.key==='Escape') closeModal(); }
+function closeModal(){
+  document.getElementById('modal-overlay')?.remove();
+  document.removeEventListener('keydown',escHandler);
+}
+
+// ─────────────────────────────────────────────
+// COMPARE MODAL
+// ─────────────────────────────────────────────
+function openCompare(){
+  if(cmpList.length<2) return;
+  const specs=['Form factor','Channels','Fitting range','Warranty','MRP'];
+  const vals=it=>[it.form||'—',it.channels||'—',(it.fitting||'—')+' dB',warrantyStr(it.warranty),fmt(it.price)];
+
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay'; overlay.id='modal-overlay';
+  overlay.innerHTML=`
+    <div class="modal compare-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div><div class="modal-title">Side-by-side comparison</div><div class="modal-sub">${cmpList.length} products selected</div></div>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:0;overflow-x:auto">
+        <table class="cmp-table">
+          <thead><tr>
+            <th>Spec</th>
+            ${cmpList.map(it=>`<th><span class="series-tag tag-${it.series}">${it.series}</span><br>${it.name}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${specs.map((sp,si)=>`<tr>
+              <td>${sp}</td>
+              ${cmpList.map(it=>`<td class="${si===4?'cmp-price-cell':''}">${vals(it)[si]}</td>`).join('')}
+            </tr>`).join('')}
+            <tr>
+              <td>Top features</td>
+              ${cmpList.map(it=>{
+                const fi=featMap[it.series]||BF[it.series]||{};
+                const top=(fi.technology||[]).filter(f=>f.yes===true||f.yes==='TRUE').slice(0,3);
+                return `<td style="font-size:12px">${top.map(f=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;color:var(--text-2)"><i class="ti ti-check" style="color:var(--green);font-size:13px"></i>${f.name}</div>`).join('')||'—'}</td>`;
+              }).join('')}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#modal-close').addEventListener('click',closeModal);
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown',escHandler);
+}
+
+// ─────────────────────────────────────────────
+// EVENT WIRING
+// ─────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); activeTab=t.dataset.tab;
+  document.getElementById('f-series').style.display=activeTab==='accessories'?'none':'';
+  render();
+}));
+
+document.getElementById('btn-grid').addEventListener('click',()=>{
+  viewMode='grid';
+  document.getElementById('btn-grid').classList.add('active');
+  document.getElementById('btn-list').classList.remove('active');
+  render();
+});
+document.getElementById('btn-list').addEventListener('click',()=>{
+  viewMode='list';
+  document.getElementById('btn-list').classList.add('active');
+  document.getElementById('btn-grid').classList.remove('active');
+  render();
+});
+
+['search-box','f-series','f-form','f-price','f-war'].forEach(id=>
+  document.getElementById(id).addEventListener('input',render)
+);
+['f-series','f-form','f-price','f-war'].forEach(id=>
+  document.getElementById(id).addEventListener('change',render)
+);
+
+document.getElementById('btn-cmp-go').addEventListener('click',openCompare);
+document.getElementById('btn-cmp-clear').addEventListener('click',()=>{cmpList=[];render();});
+
+document.getElementById('btn-refresh').addEventListener('click',()=>{ clearCache(); init(true); });
+
+// ─────────────────────────────────────────────
+// START
+// ─────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
